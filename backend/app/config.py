@@ -17,6 +17,11 @@ class Settings(BaseSettings):
     DB_PORT: int
     DB_NAME: str
 
+    LLM_BASE_URL: str
+    LLM_API_KEY: str
+    LLM_MODEL: str
+    LLM_TIMEOUT_SECONDS: int
+
     model_config = SettingsConfigDict(
         env_file='.env',
         env_file_encoding='utf-8',
