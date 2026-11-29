@@ -2,8 +2,8 @@ import datetime
 import uuid
 
 from typing import Any
-from sqlalchemy import String, Text, Integer, func, DateTime, ForeignKey
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import String, Text, Integer, func, DateTime, ForeignKey, null
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from backend.app.db.base import Base
 
@@ -19,6 +19,11 @@ class MediaSource(Base):
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+    segments: Mapped[list["Segment"]] = relationship(
+        back_populates='media_sources',
+        cascade='all, delete-orphan'
+    )
+
 class Segment(Base):
     __tablename__ = "segments"
 
@@ -30,3 +35,5 @@ class Segment(Base):
     text_en: Mapped[str] = mapped_column(Text)
     text_ru: Mapped[str | None] = mapped_column(Text, nullable=True)
     word_timings: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB, nullable=True)
+
+    media_sources: Mapped["MediaSource"] = relationship(back_populates='segments')
