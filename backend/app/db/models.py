@@ -64,6 +64,11 @@ class Vocabulary(Base):
     next_review_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+    occurrences: Mapped[list["WordOccurrence"]] = relationship(
+        back_populates="vocabulary",
+        cascade="all, delete-orphan",
+    )
+
 
 class WordOccurrence(Base):
     __tablename__ = "word_occurrences"
@@ -78,5 +83,7 @@ class WordOccurrence(Base):
     snapshot_path: Mapped[str | None] = mapped_column(Text, nullable=True)
     analysis_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    vocabulary: Mapped["Vocabulary"] = relationship(back_populates="occurrences")
 
 
