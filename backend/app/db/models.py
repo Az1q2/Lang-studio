@@ -1,9 +1,10 @@
 import datetime
 import uuid
 
-from sqlalchemy import String, Text, Integer, func, DateTime
+from typing import Any
+from sqlalchemy import String, Text, Integer, func, DateTime, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, JSONB
 from backend.app.db.base import Base
 
 class MediaSource(Base):
@@ -17,3 +18,15 @@ class MediaSource(Base):
     progress: Mapped[int] = mapped_column(Integer, default=0)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+class Segment(Base):
+    __tablename__ = "segments"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    media_source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey('media_sources.id', ondelete='CASCADE'), index=True)
+    seq_index: Mapped[int] = mapped_column(Integer)
+    start_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    end_ms: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    text_en: Mapped[str] = mapped_column(Text)
+    text_ru: Mapped[str | None] = mapped_column(Text, nullable=True)
+    word_timings: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB, nullable=True)
