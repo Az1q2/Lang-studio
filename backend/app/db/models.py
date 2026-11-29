@@ -64,3 +64,19 @@ class Vocabulary(Base):
     next_review_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+
+class WordOccurrence(Base):
+    __tablename__ = "word_occurrences"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    vocabulary_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("vocabulary.id", ondelete="CASCADE"), index=True)
+    media_source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("media_sources.id", ondelete="SET NULL"), nullable=True)
+    segment_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("segments.id", ondelete="SET NULL"), nullable=True)
+    source_title: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    sentence_text: Mapped[str] = mapped_column(Text)
+    audio_clip_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    snapshot_path: Mapped[str | None] = mapped_column(Text, nullable=True)
+    analysis_snapshot: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
