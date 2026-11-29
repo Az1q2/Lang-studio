@@ -2,7 +2,7 @@ import datetime
 import uuid
 
 from typing import Any
-from sqlalchemy import String, Text, Integer, func, DateTime, ForeignKey, null
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID, JSONB
 from backend.app.db.base import Base
@@ -47,3 +47,20 @@ class AnalysisCache(Base):
     response_json: Mapped[dict[str, Any]] = mapped_column(JSONB)
     model_name: Mapped[str] = mapped_column(String(128))
     created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Vocabulary(Base):
+    __tablename__ = "vocabulary"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    lemma: Mapped[str] = mapped_column(String(128), unique=True, index=True)
+    translation: Mapped[str] = mapped_column(Text)
+    pos: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    status: Mapped[str] = mapped_column(String(16), default="new")
+    # Anki style
+    repetitions: Mapped[int] = mapped_column(Integer, default=0)
+    interval_days: Mapped[int] = mapped_column(Integer, default=0)
+    ease_factor: Mapped[float] = mapped_column(Float, default=2.5)
+    next_review_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+    created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
