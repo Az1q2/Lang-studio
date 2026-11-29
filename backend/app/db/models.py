@@ -37,3 +37,13 @@ class Segment(Base):
     word_timings: Mapped[list[dict[str, Any]] | None] = mapped_column(JSONB, nullable=True)
 
     media_sources: Mapped["MediaSource"] = relationship(back_populates='segments')
+
+class AnalysisCache(Base):
+    __tablename__ = "analysis_cache"
+
+    context_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    target_text: Mapped[str] = mapped_column(Text)
+    context_text: Mapped[str] = mapped_column(Text)
+    response_json: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    model_name: Mapped[str] = mapped_column(String(128))
+    created_at: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
