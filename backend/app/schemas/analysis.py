@@ -13,3 +13,11 @@ class LLMAnalysisPayload(BaseModel):
     gramma_explanations: str
     nuances: str | None = None
     examples: list[str] = Field(default_factory=list)
+
+class AnalyzeResponse(BaseModel):
+    context_hash: str
+    target_text: str
+    context_text: str
+    model_name: str
+    cached: bool
+    analysis: LLMAnalysisPayload
